@@ -83,39 +83,6 @@ The MPI2 struct definitions are embedded directly in the source (no kernel heade
 | `drivers/scsi/mpt3sas/mpi/mpi2.h` | `MPI2_FUNCTION_CONFIG`, `MPI2_IOCSTATUS_*` |
 | `drivers/scsi/mpt3sas/mpi/mpi2_cnfg.h` | `Mpi2ConfigRequest_t`, `Mpi2ConfigReply_t`, `Mpi2IOUnitPage7_t` |
 
-## MQTT / Home Assistant integration
-
-The companion script `sas2308_mqtt.sh` polls the temperature over SSH and publishes it to an MQTT broker with Home Assistant auto-discovery. Intended to run on a separate Linux host (e.g. Proxmox) that can SSH into the machine running the HBA.
-
-### Setup
-
-1. Copy `sas2308_temp` to the machine with the HBA (e.g. TrueNAS SCALE):
-   ```bash
-   scp sas2308_temp user@truenas:/root/
-   ```
-
-2. Allow passwordless sudo for the binary. Add to `/etc/sudoers`:
-   ```
-   your_user ALL=(ALL) NOPASSWD: /root/sas2308_temp
-   ```
-
-3. Set up passwordless SSH from the polling host to the HBA host:
-   ```bash
-   ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519
-   ssh-copy-id user@truenas-ip
-   ```
-
-4. Edit `sas2308_mqtt.sh` and set your `MQTT_HOST`, `TRUENAS`, and `DEVICE` variables.
-
-5. Copy the script to the polling host and add a cron job:
-   ```bash
-   cp sas2308_mqtt.sh /usr/local/bin/
-   chmod +x /usr/local/bin/sas2308_mqtt.sh
-   echo "* * * * * root /usr/local/bin/sas2308_mqtt.sh" > /etc/cron.d/sas2308_temp
-   ```
-
-The sensor will appear in Home Assistant under **Settings → Devices & Services → MQTT** as "SAS2308 HBA" with a "SAS2308 IOC Temperature" entity.
-
 ## Known limitations
 
 - Only tested on SAS2308 (`1000:0087`). May work on other SAS2xxx chips supported by `mpt3sas`.
